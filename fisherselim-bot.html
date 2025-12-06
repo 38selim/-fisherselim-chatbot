@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FisherSelim - Balık ve Enginar Makaleleri</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-container {
+            width: 450px;
+            height: 650px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px;
+            color: white;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            overflow: hidden;
+            padding: 3px;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header-text h2 {
+            font-size: 20px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-text h2 img {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+        }
+
+        .status {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .datetime {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .time {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .date {
+            font-size: 10px;
+        }
+
+        .lang-toggle {
+            margin-left: auto;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+        .lang-toggle:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bot-message {
+            justify-content: flex-start;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            overflow: hidden;
+            padding: 2px;
+        }
+
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .user-message .message-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .user-message .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message-content p {
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #e0e0e0;
+            color: #555;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-color: #667eea;
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .action-btn.liked {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border-color: #4CAF50;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .action-btn.disliked {
+            background: linear-gradient(135deg, #f44336 0%, #da190b 100%);
+            color: white;
+            border-color: #f44336;
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+        }
+
+        .action-btn.copied {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .chat-input input:focus {
+            border-color: #667eea;
+        }
+
+        .chat-input button {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: 0.3s;
+        }
+
+        .chat-input button:hover {
+            transform: scale(1.1);
+        }
+
+        .typing {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="header-content">
+                <div class="avatar">
+                    <img src="cropped-fisher-selim-logo.png" alt="FisherSelim">
+                </div>
+                <div class="header-text">
+                    <h2>FisherSelim</h2>
+                    <p class="status" id="status">Çevrimiçi</p>
+                </div>
+                <div class="datetime">
+                    <div class="time" id="time">00:00</div>
+                    <div class="date" id="date">1 Ocak 2024</div>
+                </div>
+                <button class="lang-toggle" onclick="toggleLanguage()">
+                    <span id="lang-icon">🇹🇷</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                <div class="message-avatar"><img src="cropped-fisher-selim-logo.png" alt="FisherSelim"></div>
+                <div class="message-content">
+                    <p id="welcome-message">👋 <strong style="font-size: 18px;">Merhaba! Ben FisherSelim</strong><br><br>🌊 <strong style="color: #667eea; font-size: 16px;">Size nasıl yardımcı olabilirim?</strong><br><br>Balık ve enginar hakkında detaylı bilgiler paylaşıyorum!<br><br>💬 <strong>Sorabilirsiniz:</strong><br>🐟 Balık Türleri & Faydaları<br>👨🍳 Balık Tarifleri<br>📅 Mevsimlik Balıklar<br>✅ Taze Balık Seçimi<br>🧊 Saklama Önerileri</p>
+                    <p style="margin-top: 12px; font-size: 12px; opacity: 0.8;">ℹ️ Not: Balık satışı yapmıyoruz, sadece bilgilendirme amaçlı içerik üretiyoruz.</p>
+                    <p style="margin-top: 8px; font-size: 12px;">🌐 <a href="https://www.fisherselim.com.tr" target="_blank" style="color: #667eea; text-decoration: none; font-weight: bold;">www.fisherselim.com.tr</a> | <a href="https://www.fisherselim.com" target="_blank" style="color: #667eea; text-decoration: none; font-weight: bold;">www.fisherselim.com</a></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Mesajınızı yazın..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">📤</button>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'tr';
+        
+        function updateDateTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const day = now.getDate();
+            const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+            const month = months[now.getMonth()];
+            const year = now.getFullYear();
+            
+            document.getElementById('time').textContent = hours + ':' + minutes;
+            document.getElementById('date').textContent = day + ' ' + month + ' ' + year;
+        }
+        
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+        
+        const messages = {
+            tr: {
+                welcome: "👋 <strong style='font-size: 18px;'>Merhaba! Ben FisherSelim</strong><br><br>🌊 <strong style='color: #667eea; font-size: 16px;'>Size nasıl yardımcı olabilirim?</strong><br><br>Balık ve enginar hakkında detaylı bilgiler paylaşıyorum!<br><br>💬 <strong>Sorabilirsiniz:</strong><br>🐟 Balık Türleri & Faydaları<br>👨🍳 Balık Tarifleri<br>📅 Mevsimlik Balıklar<br>✅ Taze Balık Seçimi<br>🧊 Saklama Önerileri",
+                note: "Not: Balık satışı yapmıyoruz, sadece bilgilendirme amaçlı içerik üretiyoruz.",
+                website: "🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; text-decoration: none;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; text-decoration: none;'>www.fisherselim.com</a>",
+                status: "Çevrimiçi",
+                placeholder: "Mesajınızı yazın...",
+                articles: {
+                    balik: "🐟 <strong>Balıklar Hakkında</strong>\n\n• 450 milyon yıldır dünyada yaşıyorlar\n• 30.000+ farklı tür var\n• Omega-3 ve protein deposu\n\n📖 <strong>Makalenin devamı için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>",
+                    enginar: "🥬 <strong>Enginar Hakkında</strong>\n\n• Akdeniz kökenli lezzetli sebze\n• Lif, C vitamini ve folik asit zengini\n• Sindirim ve karaciğer sağlığına faydalı\n\n📖 <strong>Makalenin devamı için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>",
+                    levrek: "🐟 <strong>Levrek Balığı</strong>\n\n• Akdeniz ve Karadeniz'de yaşar\n• Lezzetli beyaz eti var\n• Protein ve B12 vitamini zengini\n\n📖 <strong>Makalenin devamı için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>",
+                    hamsi: "🐟 <strong>Hamsi Balığı</strong>\n\n• Karadeniz'in en önemli balığı\n• Omega-3 deposu\n• Kış aylarında en lezzetli\n\n📖 <strong>Makalenin devamı için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>",
+                    cupra: "🐟 <strong>Çipura Balığı</strong>\n\n• Akdeniz'in en lezzetli balıklarından\n• Beyaz ve yumuşak eti var\n• Protein ve omega-3 zengini\n\n📖 <strong>Makalenin devamı için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>",
+                    kalkan: "🐟 <strong>Kalkan Balığı</strong>\n\n• Karadeniz'in en değerli balığı\n• Yassı ve büyük yapılı\n• Protein ve mineral deposu\n\n📖 <strong>Makalenin devamı için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>",
+                    lufer: "⭐ <strong>Lüfer - En İyi Balık!</strong>\n\n• Balıkların en lezzetlisi\n• İstanbul Boğazı'nda bol bulunur\n• Omega-3 ve protein deposu\n• Mevsimi: Sonbahar ve kış\n\n📖 <strong>Makalenin devamı için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>",
+                    hakkinda: "👨‍🍳 <strong>FisherSelim Hakkında</strong>\n\n• 1978 doğumlu\n• 2007'den beri balıkçılık\n• Balık ve enginar uzmanı\n\n📖 <strong>Daha fazla bilgi için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>",
+                    default: "Bu konuda henüz bir makalem yok ama yakında ekleyeceğim! Balık, enginar, levrek, hamsi, çupra, kalkan veya lüfer hakkında soru sorabilirsiniz. 🐠<br><br>Daha detaylı bilgi için web sitemizi ziyaret edin:<br>🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>"
+                }
+            },
+            en: {
+                welcome: "Hello! I'm FisherSelim. How can I help you? I share articles about fish and artichoke. <img src='cropped-fisher-selim-logo.png' style='width:20px; height:20px; vertical-align:middle;'>",
+                note: "Note: We don't sell fish, we only produce informative content.",
+                website: "🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; text-decoration: none;'>www.fisherselim.com</a> | <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; text-decoration: none;'>www.fisherselim.com.tr</a>",
+                status: "Online",
+                placeholder: "Type your message...",
+                articles: {
+                    fish: "<img src='cropped-fisher-selim-logo.png' style='width:20px; height:20px; vertical-align:middle;'> Interesting facts about fish:\n\n• Fish have been living on Earth for 450 million years\n• There are over 30,000 species of fish\n• Some fish live in freshwater, others in saltwater\n• Fish breathe through their gills\n• They are very rich in Omega-3\n• Great source of protein, vitamins and minerals",
+                    artichoke: "<img src='cropped-fisher-selim-logo.png' style='width:20px; height:20px; vertical-align:middle;'> About Artichoke (Vegetable):\n\n• Mediterranean origin delicious vegetable\n• The flower bud is eaten\n• Rich in fiber, vitamin C and folic acid\n• Very beneficial for digestive system\n• Supports liver health\n• Full of antioxidants\n• Popular in Turkish cuisine with olive oil",
+                    seabass: "<img src='cropped-fisher-selim-logo.png' style='width:20px; height:20px; vertical-align:middle;'> Sea bass:\n\n• Lives in the Mediterranean and Black Sea\n• It's a carnivorous fish\n• Has delicious white meat\n• Can be farmed in aquaculture\n• Rich in protein and vitamin B12\n• Perfect for grilling and baking",
+                    anchovy: "<img src='cropped-fisher-selim-logo.png' style='width:20px; height:20px; vertical-align:middle;'> Anchovy:\n\n• The most important fish of the Black Sea\n• Small but very nutritious\n• Omega-3 powerhouse\n• Most delicious in winter months\n• Has a special place in Turkish cuisine\n• Great fried or with rice",
+                    seabream: "<img src='cropped-fisher-selim-logo.png' style='width:20px; height:20px; vertical-align:middle;'> Sea bream:\n\n• One of the most delicious Mediterranean fish\n• Has white and tender meat\n• Perfect grilled and baked\n• Rich in protein and omega-3\n• Farmed in aquaculture",
+                    turbot: "<img src='cropped-fisher-selim-logo.png' style='width:20px; height:20px; vertical-align:middle;'> Turbot fish:\n\n• The most valuable fish of the Black Sea\n• Flat and large fish\n• White meat is very delicious\n• Perfect for baking\n• Rich in protein and minerals",
+                    bluefish: "<img src='cropped-fisher-selim-logo.png' style='width:20px; height:20px; vertical-align:middle;'> Bluefish (Lüfer) - The Best Fish:\n\n• Bluefish is the most delicious fish\n• Feeds on fish, it's a carnivorous fish\n• Abundant in Istanbul Bosphorus\n• Has excellent taste when fresh\n• Perfect grilled or pan-fried\n• Very rich in Omega-3 and protein\n• Season is autumn and winter",
+                    about: "<img src='cropped-fisher-selim-logo.png' style='width:20px; height:20px; vertical-align:middle;'> About FisherSelim:\n\n• Born in 1978\n• Started fishing business in 2007\n• Specialized in fish and artichoke for many years\n• Worked as a butcher for 2 years\n• Has extensive experience in seafood\n\nFor more information:\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>",
+                    default: "I don't have an article on this topic yet, but I'll add it soon! You can ask about fish, artichoke, seabass, anchovy, seabream, turbot or bluefish. 🐠<br><br>For more detailed information, please visit our website:<br>🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>"
+                }
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'tr' ? 'en' : 'tr';
+            document.getElementById('lang-icon').textContent = currentLang === 'tr' ? '🇹🇷' : '🇬🇧';
+            document.getElementById('status').textContent = messages[currentLang].status;
+            document.getElementById('userInput').placeholder = messages[currentLang].placeholder;
+            
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = `
+                <div class="message bot-message">
+                    <div class="message-avatar"><img src="cropped-fisher-selim-logo.png" alt="FisherSelim"></div>
+                    <div class="message-content">
+                        <p>${messages[currentLang].welcome}</p>
+                        <p style="margin-top: 8px; font-size: 12px; opacity: 0.8;">${messages[currentLang].note}</p>
+                        <p style="margin-top: 8px; font-size: 12px;">${messages[currentLang].website}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (message === '') return;
+            
+            addMessage(message, 'user');
+            input.value = '';
+            
+            setTimeout(() => {
+                showTyping();
+                setTimeout(() => {
+                    removeTyping();
+                    const response = getResponse(message);
+                    addMessage(response, 'bot');
+                }, 1500);
+            }, 500);
+        }
+
+        function addMessage(text, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            if (sender === 'bot') {
+                avatar.innerHTML = '<img src="cropped-fisher-selim-logo.png" alt="FisherSelim">';
+            } else {
+                avatar.textContent = '👤';
+            }
+            
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            const cleanText = text.replace(/<img[^>]*>/g, '').replace(/<a[^>]*>([^<]+)<\/a>/g, '$1');
+            content.innerHTML = `<p>${text.replace(/\n/g, '<br>')}</p>`;
+            
+            if (sender === 'bot') {
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'message-actions';
+                
+                const speakBtn = document.createElement('button');
+                speakBtn.className = 'action-btn';
+                speakBtn.innerHTML = '<span style="font-size: 16px;">🔊</span> <span>Sesli Oku</span>';
+                speakBtn.onclick = () => speakText(cleanText);
+                
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'action-btn';
+                copyBtn.innerHTML = '<span style="font-size: 16px;">📋</span> <span>Kopyala</span>';
+                copyBtn.onclick = () => copyText(cleanText, copyBtn);
+                
+                const likeBtn = document.createElement('button');
+                likeBtn.className = 'action-btn';
+                likeBtn.innerHTML = '<span style="font-size: 16px;">👍</span> <span>Beğen</span>';
+                likeBtn.onclick = () => toggleLike(likeBtn, dislikeBtn);
+                
+                const dislikeBtn = document.createElement('button');
+                dislikeBtn.className = 'action-btn';
+                dislikeBtn.innerHTML = '<span style="font-size: 16px;">👎</span> <span>Beğenmedim</span>';
+                dislikeBtn.onclick = () => toggleDislike(dislikeBtn, likeBtn);
+                
+                const shareBtn = document.createElement('button');
+                shareBtn.className = 'action-btn';
+                shareBtn.innerHTML = '<span style="font-size: 16px;">🔗</span> <span>Paylaş</span>';
+                shareBtn.onclick = () => shareMessage(cleanText);
+                
+                actionsDiv.appendChild(speakBtn);
+                actionsDiv.appendChild(copyBtn);
+                actionsDiv.appendChild(likeBtn);
+                actionsDiv.appendChild(dislikeBtn);
+                actionsDiv.appendChild(shareBtn);
+                content.appendChild(actionsDiv);
+            }
+            
+            if (sender === 'user') {
+                messageDiv.appendChild(content);
+                messageDiv.appendChild(avatar);
+            } else {
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(content);
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTyping() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot-message';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar"><img src="cropped-fisher-selim-logo.png" alt="FisherSelim"></div>
+                <div class="message-content">
+                    <div class="typing">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) typing.remove();
+        }
+
+        function copyText(text, btn) {
+            const cleanText = text.replace(/<[^>]*>/g, '').replace(/\n/g, '\n');
+            navigator.clipboard.writeText(cleanText).then(() => {
+                const originalText = btn.innerHTML;
+                btn.classList.add('copied');
+                btn.innerHTML = '<span style="font-size: 16px;">✓</span> <span>Kopyalandı!</span>';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(() => {
+                alert('Kopyalama başarısız!');
+            });
+        }
+
+        function toggleLike(likeBtn, dislikeBtn) {
+            if (likeBtn.classList.contains('liked')) {
+                likeBtn.classList.remove('liked');
+            } else {
+                likeBtn.classList.add('liked');
+                dislikeBtn.classList.remove('disliked');
+            }
+        }
+
+        function toggleDislike(dislikeBtn, likeBtn) {
+            if (dislikeBtn.classList.contains('disliked')) {
+                dislikeBtn.classList.remove('disliked');
+            } else {
+                dislikeBtn.classList.add('disliked');
+                likeBtn.classList.remove('liked');
+            }
+        }
+
+        function shareMessage(text) {
+            const cleanText = text.replace(/<[^>]*>/g, '').replace(/\n/g, ' ');
+            const shareText = cleanText + '\n\nFisherSelim: www.fisherselim.com.tr';
+            
+            navigator.clipboard.writeText(shareText).then(() => {
+                alert('📝 Mesaj kopyalandı! Paylaşabilirsiniz.');
+            }).catch(() => {
+                alert('Kopyalama başarısız!');
+            });
+        }
+        
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const cleanText = text.replace(/<[^>]*>/g, '').replace(/\n/g, ' ');
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = currentLang === 'tr' ? 'tr-TR' : 'en-US';
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('Tarayıcınız sesli okuma özelliğini desteklemiyor.');
+            }
+        }
+
+        function getResponse(message) {
+            const msg = message.toLowerCase();
+            
+            if (currentLang === 'tr') {
+                if (msg.includes('levrek') && (msg.includes('fayda') || msg.includes('yarar') || msg.includes('faydası'))) {
+                    return "🐟 <strong>Levrek Balığı Faydaları</strong>\n\n• Yüksek protein kaynağı\n• Omega-3 yağ asitleri içerir\n• Kalp sağlığını destekler\n• B12 vitamini zengini\n• Düşük kalorili\n\n📖 <strong>Detaylı makale için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('hamsi') && (msg.includes('fayda') || msg.includes('yarar') || msg.includes('faydası'))) {
+                    return "🐟 <strong>Hamsi Balığı Faydaları</strong>\n\n• Omega-3 deposu\n• Kemik sağlığı için kalsiyum\n• Beyin gelişimini destekler\n• Bağışıklık sistemini güçlendirir\n\n📖 <strong>Detaylı makale için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if ((msg.includes('çupra') || msg.includes('cupra') || msg.includes('çipura') || msg.includes('cipura')) && (msg.includes('fayda') || msg.includes('yarar') || msg.includes('faydası') || msg.includes('faydaları'))) {
+                    return "🐟 <strong>Çipura Balığı Faydaları</strong>\n\n• Protein ve omega-3 zengini\n• Kalp sağlığına faydalı\n• Düşük yağ oranı\n• Vitamin ve mineral deposu\n• Kolay sindirilebilir\n\n📖 <strong>Detaylı makale için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('kalkan') && (msg.includes('fayda') || msg.includes('yarar') || msg.includes('faydası'))) {
+                    return "🐟 <strong>Kalkan Balığı Faydaları</strong>\n\n• Yüksek protein içeriği\n• Mineral deposu\n• Düşük kalorili\n• Sağlıklı beslenme için ideal\n\n📖 <strong>Detaylı makale için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if ((msg.includes('lüfer') || msg.includes('lufer')) && (msg.includes('fayda') || msg.includes('yarar') || msg.includes('faydası'))) {
+                    return "⭐ <strong>Lüfer Balığı Faydaları</strong>\n\n• En yüksek omega-3 içeriği\n• Protein deposu\n• Kalp ve damar sağlığı\n• Beyin fonksiyonlarını destekler\n\n📖 <strong>Detaylı makale için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('enginar') && (msg.includes('fayda') || msg.includes('yarar') || msg.includes('faydası'))) {
+                    return "🥬 <strong>Enginar Faydaları</strong>\n\n• Sindirim sistemine faydalı\n• Karaciğer sağlığını destekler\n• Antioksidan deposu\n• Lif, C vitamini ve folik asit zengini\n\n📖 <strong>Detaylı makale için:</strong>\n🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('kofana')) {
+                    return "🐟 <strong>Kofana Balığı</strong><br><br>Kofana, <strong>lüfer balığının büyümüş halidir!</strong><br><br>• Lüferden daha büyük<br>• Aynı lezzet, daha fazla et<br>• Omega-3 deposu<br><br>📖 <strong>Detaylı bilgi için:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if ((msg.includes('balık') || msg.includes('balik')) && (msg.includes('nedir') || msg.includes('tanım'))) {
+                    return "🐟 <strong>Balık Nedir?</strong><br><br>Balıklar, <strong>suda yaşayan omurgalı hayvanlardır.</strong><br><br>• Solungaçları ile solunum yaparlar<br>• Yüzgeçleriyle hareket ederler<br>• Vücutları pullarla kaplıdır<br>• Soğukkkanlı canlılardır<br><br>📖 <strong>Daha fazla:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('nefes') || msg.includes('solunum')) {
+                    return "🐟 <strong>Balıklar Nasıl Nefes Alır?</strong><br><br>Balıklar, <strong>solungaçları</strong> aracılığıyla sudaki çözünmüş oksijeni alırlar.<br><br>• Su ağızdan girer<br>• Solungaçlardan geçer<br>• Kılcal damarlar oksijeni kana karıştırır<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if ((msg.includes('en büyük') || msg.includes('buyuk')) && msg.includes('balık')) {
+                    return "🐋 <strong>En Büyük Balık</strong><br><br><strong>Balina Köpekbalığı</strong><br><br>• Boy: 12 metreye kadar<br>• Ağırlık: 21 tona kadar<br>• Zararsız bir filtreci<br>• Planktonlarla beslenir<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if ((msg.includes('en küçük') || msg.includes('kucuk')) && msg.includes('balık')) {
+                    return "🐟 <strong>En Küçük Balık</strong><br><br><strong>Paedocypris progenetica</strong><br><br>• Endonezya, Sumatra adası<br>• Uzunluk: Sadece 7.9 mm<br>• Dünyanın en küçük balığı<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('uyur') || msg.includes('uyku')) {
+                    return "😴 <strong>Balıklar Uyur mu?</strong><br><br>Balıkların göz kapakları olmadığı için bizim gibi uyumazlar.<br><br>• Dinlenme dönemleri vardır<br>• Kayalara gizlenirler<br>• Suyun içinde hareketsiz kalırlar<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('hafıza') || msg.includes('hatırla')) {
+                    return "🧠 <strong>Balık Hafızası</strong><br><br><strong>3 saniye efsanesi yanlıştır!</strong><br><br>• Balıkların hafızası <strong>aylarca</strong> sürebilir<br>• Labirent deneylerini hatırlarlar<br>• Renkleri ayırt edebilirler<br>• Basit görevleri öğrenebilirler<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if ((msg.includes('balık yağ') || msg.includes('omega')) && msg.includes('fayda')) {
+                    return "💊 <strong>Balık Yağı Faydaları</strong><br><br><strong>Omega-3 yağ asitleri (EPA ve DHA)</strong><br><br>• Kalp-damar sağlığını destekler<br>• Beyin fonksiyonlarını geliştirir<br>• İltihabı azaltır<br>• Göz sağlığına iyi gelir<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if ((msg.includes('en hızlı') || msg.includes('hizli')) && msg.includes('balık')) {
+                    return "⚡ <strong>En Hızlı Balık</strong><br><br><strong>Yelken Balığı</strong> (Istiophorus platypterus)<br><br>• Hız: Saatte 110 km<br>• Dünyanın en hızlı balığı<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if ((msg.includes('en uzun') || msg.includes('yaşayan')) && msg.includes('balık')) {
+                    return "🐴 <strong>En Uzun Yaşayan Balık</strong><br><br><strong>Grönland Köpekbalığı</strong><br><br>• Yaşam süresi: 400+ yıl<br>• Omurgalılar arasında en uzun ömür<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('marmara') || msg.includes('istanbul')) {
+                    return "🌊 <strong>Marmara Denizi Balıkları</strong><br><br>🐟 <strong>En Meşhurlar:</strong><br>• Hamsi (Kasım-Mart)<br>• Lüfer (Eylül-Şubat)<br>• Palamut (Ağustos-Aralık)<br>• Uskumru (Ekim-Şubat)<br>• İstavrit (Tüm yıl)<br>• Barbunya (Nisan-Kasım)<br>• Kılıç (Temmuz-Ekim)<br><br>📅 <strong>Av Yasağı:</strong> 15 Nisan - 1 Eylül<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('hamsi')) {
+                    return messages.tr.articles.hamsi;
+                } else if (msg.includes('istavrit') || msg.includes('stavrit')) {
+                    return "🐟 <strong>İstavrit Balığı</strong><br><br>• Mevsim: Tüm yıl (en lezzetli Ekim-Şubat)<br>• Boy: 15-25 cm<br>• Sürü halinde yaşar<br>• Tavası, ızgarası popüler<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('palamut')) {
+                    return "🐟 <strong>Palamut Balığı</strong><br><br>• Mevsim: Ağustos-Aralık<br>• Göç: Karadeniz'den Marmara'ya<br>• Boy: 25-80 cm<br>• Hızlı yüzen göçmen balık<br>• Yumuşak etli (istisna)<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('uskumru')) {
+                    return "🐟 <strong>Uskumru Balığı</strong><br><br>• Mevsim: Ekim-Şubat<br>• Yağlı eti omega-3 deposu<br>• Dolması, ızgarası meşhur<br>• Geleneksel İstanbul lezzeti<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('barbunya')) {
+                    return "🐟 <strong>Barbunya Balığı</strong><br><br>• Mevsim: Nisan-Kasım<br>• Kırmızı rengi, bıyıkları var<br>• Lezzet sırası: 1. İzmir, 2. İstanbul<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('kılıç') || msg.includes('kilic')) {
+                    return "🗡️ <strong>Kılıç Balığı</strong><br><br>• Mevsim: Temmuz-Ekim<br>• Uzun kılıç gibi burnu var<br>• Olta balıkçılığında değerli<br>• İzgarası çok lezzetli<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('alerji') || msg.includes('kabuklu')) {
+                    return "⚠️ <strong>Kabuklu Deniz Ürünleri Alerjisi</strong><br><br>🚫 <strong>UZAK DUR:</strong><br>• Karides<br>• İstakoz<br>• Yengeç<br>• Midye<br><br>✅ <strong>GÜVENLİ:</strong><br>• Balık türleri genelde sorun yok<br><br>📞 <strong>Acil durum:</strong> 112<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('marmara') || msg.includes('İstanbul') || msg.includes('istanbul')) {
+                    return "🌊 <strong>Marmara/İstanbul Balıkları</strong><br><br>🐟 <strong>En Meşhurlar:</strong><br>• Hamsi (Kasım-Mart)<br>• Lüfer (Eylül-Şubat)<br>• Palamut (Ağustos-Aralık)<br>• Uskumru (Ekim-Şubat)<br>• İstavrit (Tüm yıl)<br>• Barbunya (Nisan-Kasım)<br>• Kılıç (Temmuz-Ekim)<br><br>📖 <strong>Detaylı liste:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('istavrit') || msg.includes('İstavrit')) {
+                    return "🐟 <strong>İstavrit</strong><br><br>• Mevsim: Tüm yıl (en lezzetli Ekim-Şubat)<br>• Boy: 15-25 cm<br>• Sürü halinde yaşar<br>• Tavası, ızgarası popüler<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('palamut')) {
+                    return "🐟 <strong>Palamut</strong><br><br>• Mevsim: Ağustos-Aralık<br>• Göç: Karadeniz'den Marmara'ya<br>• Boy: 25-80 cm<br>• Hızlı yüzen göçmen balık<br>• Minimum av boyu: 25 cm<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('mezgit')) {
+                    return "🐟 <strong>Mezgit</strong><br><br>• Mevsim: Tüm yıl<br>• Beyaz etli<br>• Fileto yapımına uygun<br>• Halk arası: Bakalyaro<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('barbunya')) {
+                    return "🐟 <strong>Barbunya</strong><br><br>• Mevsim: Nisan-Kasım<br>• Kırmızı rengi<br>• Bıyıkları var<br>• Lezzet sırası: 1. İzmir, 2. İstanbul<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('kılıç') || msg.includes('kilic')) {
+                    return "🗡️ <strong>Kılıç Balığı</strong><br><br>• Mevsim: Temmuz-Ekim<br>• Uzun kılıç gibi burnu var<br>• Olta balıkçılığında değerli<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('uskumru')) {
+                    return "🐟 <strong>Uskumru</strong><br><br>• Mevsim: Ekim-Şubat<br>• Yağlı eti omega-3 deposu<br>• Dolması, ızgarası meşhur<br>• Geleneksel İstanbul lezzeti<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('sardalya')) {
+                    return "🐟 <strong>Sardalya</strong><br><br>• Mevsim: Mayıs-Kasım<br>• Küçük, yağlı<br>• Konservelik<br>• İstanbul'da mangal keyfi<br><br>📖 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a>";
+                } else if ((msg.includes('sezon') || msg.includes('ne zaman')) && (msg.includes('balık') || msg.includes('balik'))) {
+                    return "📅 <strong>Balık Sezonu</strong><br><br>🟢 <strong>Açılış:</strong> 1 Eylül<br>🔴 <strong>Kapanış:</strong> 15 Nisan<br><br>ℹ️ Balık avlama sezonu bu tarihler arasındadır.<br><br>📖 <strong>Detaylı bilgi için:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if ((msg.includes('taze') || msg.includes('seç') || msg.includes('sec') || msg.includes('nasıl')) && msg.includes('balık')) {
+                    return "✅ <strong>Taze Balık Nasıl Anlaşılır?</strong><br><br>🔍 <strong>Gözle Seçin:</strong><br>• Taze balık <strong>ayna gibi parlak</strong> olur<br>• Kendini uzaktan belli eder<br>• <strong>En parlak olanı</strong> seçin<br><br>✋ <strong>Elle Kontrol:</strong><br>• Etine dokunduğunuzda <strong>sert</strong> olmalı<br>• <strong>İstisna:</strong> Palamut yumuşak balıktır<br><br>📖 <strong>Daha fazla ipucu:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if ((msg.includes('kaç') || msg.includes('kac')) && (msg.includes('çeşit') || msg.includes('cesit') || msg.includes('tür') || msg.includes('tur')) && (msg.includes('balık') || msg.includes('balik'))) {
+                    return "🌍 <strong>Dünyada Kaç Çeşit Balık Var?</strong><br><br>Dünya genelinde <strong>40.000 çeşit</strong> balık olduğu söylenmektedir! 🐟<br><br>• 450 milyon yıldır dünyada yaşıyorlar<br>• Omega-3 ve protein deposu<br><br>📖 <strong>Daha fazla bilgi için:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('balık') || msg.includes('balik')) {
+                    return "👋 <strong>FisherSelim'e Hoş Geldiniz!</strong><br><br>👨🍳 Ben Selim, 2007'den beri balıkçılık yapan bir balık uzmanıyım.<br><br>🐟 <strong>Balıklar hakkında:</strong><br>• 450 milyon yıldır dünyada yaşıyorlar<br>• 40.000 çeşit balık var<br>• Omega-3 ve protein deposu<br><br>📖 <strong>Daha fazla bilgi için:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('enginar')) {
+                    return messages.tr.articles.enginar;
+                } else if (msg.includes('levrek') && (msg.includes('tarif') || msg.includes('pişir') || msg.includes('pisir') || msg.includes('nasıl') || msg.includes('yapılır') || msg.includes('yapilir') || msg.includes('teknik'))) {
+                    return "🐟 <strong>Levrek Balığı Pişirme Teknikleri</strong><br><br>1️⃣ <strong>Izgara</strong> (En İyi)<br>2️⃣ <strong>Fırın</strong><br>3️⃣ <strong>Tava</strong><br><br>📖 <strong>Detaylı tarifler için:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('levrek')) {
+                    return messages.tr.articles.levrek;
+                } else if (msg.includes('hamsi')) {
+                    return messages.tr.articles.hamsi;
+                } else if (msg.includes('çupra') || msg.includes('cupra') || msg.includes('çipura') || msg.includes('cipura')) {
+                    return messages.tr.articles.cupra;
+                } else if (msg.includes('kalkan')) {
+                    return messages.tr.articles.kalkan;
+                } else if (msg.includes('lüfer') || msg.includes('lufer') || msg.includes('en iyi') || msg.includes('en güzel')) {
+                    return messages.tr.articles.lufer;
+                } else if ((msg.includes('levrek') || msg.includes('hamsi') || msg.includes('çipura') || msg.includes('cipura') || msg.includes('lüfer') || msg.includes('lufer') || msg.includes('kalkan') || msg.includes('balık') || msg.includes('balik')) && (msg.includes('tarif') || msg.includes('pişir') || msg.includes('pisir') || msg.includes('nasıl') || msg.includes('yapılır') || msg.includes('yapilir'))) {
+                    return "👨‍🍳 <strong>Balık Pişirme Tarifleri</strong><br><br>• <strong>Fırında:</strong> 180°C'de 20-25 dk<br>• <strong>Izgara:</strong> Her iki tarafı 5-7 dk<br>• <strong>Tava:</strong> Kızgın yağda 4-5 dk<br>• <strong>İpucu:</strong> Limon, tuz, zeytinyağı yeterli!<br><br>📖 <strong>Detaylı tarifler için:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('sezon') && (msg.includes('balık') || msg.includes('balik') || msg.includes('açıl') || msg.includes('kapan'))) {
+                    return "📅 <strong>Balık Sezonu</strong><br><br>🟢 <strong>Açılış:</strong> 1 Eylül<br>🔴 <strong>Kapanış:</strong> 15 Nisan<br><br>ℹ️ Balık avlama sezonu bu tarihler arasındadır.<br><br>📖 <strong>Detaylı bilgi için:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('mevsim') || (msg.includes('hangi') && msg.includes('balık'))) {
+                    return "📅 <strong>Mevsimlik Balıklar</strong><br><br>🌸 <strong>İlkbahar:</strong> Levrek, Çipura<br>☀️ <strong>Yaz:</strong> Levrek, Çipura, Kalkan<br>🍂 <strong>Sonbahar:</strong> Lüfer, Hamsi<br>❄️ <strong>Kış:</strong> Hamsi, Lüfer, Kalkan<br><br>📅 <strong>Balık Sezonu:</strong> 1 Eylül - 15 Nisan<br><br>📖 <strong>Detaylı bilgi için:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+
+                } else if (msg.includes('sakla') || msg.includes('muhafaza') || msg.includes('saklama')) {
+                    return "🧊 <strong>Balık Saklama Önerileri</strong><br><br>• <strong>Buzdolabı:</strong> 1-2 gün (0-4°C)<br>• <strong>Dondurucuda:</strong> 3-6 ay (-18°C)<br>• <strong>İpucu:</strong> Hemen temizleyin<br>• Hava almayacak şekilde saklayın<br>• Buzlu kaba koyun<br><br>📖 <strong>Detaylı bilgi:</strong><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a> | <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if ((msg.includes('site') || msg.includes('web') || msg.includes('link')) && (msg.includes('ver') || msg.includes('nedir') || msg.includes('ne') || msg.includes('adres'))) {
+                    return "🌐 <strong>Web Sitelerimiz:</strong><br><br>1️⃣ <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a><br>2️⃣ <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a><br><br>Her iki sitede de balık ve enginar hakkında detaylı makaleler bulabilirsiniz! 🐟";
+                } else if (msg.includes('kaç') && (msg.includes('site') || msg.includes('web'))) {
+                    return "🌐 <strong>2 tane web sitemiz var:</strong><br><br>1️⃣ <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr</a><br>2️⃣ <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a><br><br>Her iki sitede de balık ve enginar hakkında detaylı makaleler bulabilirsiniz! 🐟";
+                } else if (msg.includes('merhaba') || msg.includes('selam')) {
+                    return "Merhaba! Size nasıl yardımcı olabilirim? Balık ve enginar hakkında bilgi verebilirim. 🐟<br><br>Web sitelerimiz:<br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea;'>www.fisherselim.com.tr</a><br>🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea;'>www.fisherselim.com</a>";
+                } else if (msg.includes('teşekkür') || msg.includes('sağol')) {
+                    return "Rica ederim! Başka sorunuz varsa sormaktan çekinmeyin. 😊<br><br>Daha fazla bilgi için: <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('kimsin') || msg.includes('sen kimsin') || msg.includes('hakkında') || msg.includes('hakkinda') || msg.includes('tanı') || msg.includes('tani') || msg.includes('selim kim') || msg.includes('fisherselim kim')) {
+                    return messages.tr.articles.hakkinda;
+                } else if (msg.includes('ulaş') || msg.includes('iletisim') || msg.includes('iletişim') || msg.includes('contact') || msg.includes('yaz') || msg.includes('mesaj')) {
+                    return "Bize ulaşmak için iletişim sayfamızı ziyaret edebilirsiniz: 📧<br><br>🌐 <a href='https://www.fisherselim.com.tr/iletisim/' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr/iletisim/</a><br><br>Sorularınızı buradan bize iletebilirsiniz!";
+                } else if (msg.includes('satış') || msg.includes('satis') || msg.includes('satıyor') || msg.includes('satiyor') || msg.includes('alabilir') || msg.includes('sipariş') || msg.includes('siparis') || msg.includes('fiyat')) {
+                    return "Ne yazık ki balık satışımız yok şu anda. 😔<br><br>Sadece balık ve enginar hakkında bilgilendirme amaçlı makaleler paylaşıyoruz. Web sitelerimizi ziyaret edebilirsiniz:<br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea;'>www.fisherselim.com.tr</a>";
+                } else {
+                    return messages.tr.articles.default;
+                }
+            } else {
+                if (msg.includes('fish') && (msg.includes('what') || msg.includes('definition'))) {
+                    return "🐟 <strong>What is a Fish?</strong><br><br>Fish are <strong>aquatic vertebrate animals.</strong><br><br>• Breathe through gills<br>• Move with fins<br>• Body covered with scales<br>• Cold-blooded creatures<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('breathe') || msg.includes('breathing')) {
+                    return "🐟 <strong>How Do Fish Breathe?</strong><br><br>Fish absorb dissolved oxygen from water through their <strong>gills</strong>.<br><br>• Water enters through mouth<br>• Passes through gills<br>• Capillaries mix oxygen into blood<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('biggest') || msg.includes('largest')) {
+                    return "🐋 <strong>Biggest Fish</strong><br><br><strong>Whale Shark</strong><br><br>• Length: Up to 12 meters<br>• Weight: Up to 21 tons<br>• Harmless filter feeder<br>• Feeds on plankton<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('smallest')) {
+                    return "🐟 <strong>Smallest Fish</strong><br><br><strong>Paedocypris progenetica</strong><br><br>• Indonesia, Sumatra island<br>• Length: Only 7.9 mm<br>• World's smallest fish<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('sleep')) {
+                    return "😴 <strong>Do Fish Sleep?</strong><br><br>Fish don't sleep like us because they have no eyelids.<br><br>• They have rest periods<br>• Hide in rocks<br>• Stay motionless in water<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('memory')) {
+                    return "🧠 <strong>Fish Memory</strong><br><br><strong>The 3-second myth is false!</strong><br><br>• Fish memory can last <strong>months</strong><br>• They remember maze experiments<br>• Can distinguish colors<br>• Learn simple tasks<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('fish oil') || (msg.includes('omega') && msg.includes('benefit'))) {
+                    return "💊 <strong>Fish Oil Benefits</strong><br><br><strong>Omega-3 fatty acids (EPA & DHA)</strong><br><br>• Supports heart health<br>• Improves brain function<br>• Reduces inflammation<br>• Good for eye health<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('fastest')) {
+                    return "⚡ <strong>Fastest Fish</strong><br><br><strong>Sailfish</strong> (Istiophorus platypterus)<br><br>• Speed: 110 km/h<br>• World's fastest fish<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('longest') || msg.includes('oldest')) {
+                    return "🐴 <strong>Longest Living Fish</strong><br><br><strong>Greenland Shark</strong><br><br>• Lifespan: 400+ years<br>• Longest lifespan among vertebrates<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('marmara') || msg.includes('istanbul')) {
+                    return "🌊 <strong>Marmara Sea Fish</strong><br><br>🐟 <strong>Most Famous:</strong><br>• Anchovy (Nov-Mar)<br>• Bluefish (Sep-Feb)<br>• Bonito (Aug-Dec)<br>• Mackerel (Oct-Feb)<br>• Horse Mackerel (All year)<br>• Red Mullet (Apr-Nov)<br>• Swordfish (Jul-Oct)<br><br>📅 <strong>Fishing Ban:</strong> Apr 15 - Sep 1<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('anchovy')) {
+                    return messages.en.articles.anchovy;
+                } else if (msg.includes('mackerel')) {
+                    return "🐟 <strong>Mackerel</strong><br><br>• Season: Oct-Feb<br>• Oily meat, omega-3 rich<br>• Stuffed & grilled famous<br>• Traditional Istanbul taste<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('bonito')) {
+                    return "🐟 <strong>Bonito</strong><br><br>• Season: Aug-Dec<br>• Migration: Black Sea to Marmara<br>• Size: 25-80 cm<br>• Fast swimming migratory fish<br>• Soft meat (exception)<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('swordfish')) {
+                    return "🗡️ <strong>Swordfish</strong><br><br>• Season: Jul-Oct<br>• Long sword-like nose<br>• Valuable in sport fishing<br>• Delicious grilled<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('allerg') || msg.includes('shellfish')) {
+                    return "⚠️ <strong>Shellfish Allergy</strong><br><br>🚫 <strong>STAY AWAY:</strong><br>• Shrimp<br>• Lobster<br>• Crab<br>• Mussels<br><br>✅ <strong>SAFE:</strong><br>• Fish types generally OK<br><br>📞 <strong>Emergency:</strong> 112<br><br>📖 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com</a>";
+                } else if (msg.includes('fish')) {
+                    return messages.en.articles.fish;
+                } else if (msg.includes('artichoke')) {
+                    return messages.en.articles.artichoke;
+                } else if (msg.includes('seabass') || msg.includes('sea bass')) {
+                    return messages.en.articles.seabass;
+                } else if (msg.includes('anchovy')) {
+                    return messages.en.articles.anchovy;
+                } else if (msg.includes('seabream') || msg.includes('sea bream') || msg.includes('bream')) {
+                    return messages.en.articles.seabream;
+                } else if (msg.includes('turbot')) {
+                    return messages.en.articles.turbot;
+                } else if (msg.includes('bluefish') || msg.includes('lufer') || msg.includes('best fish')) {
+                    return messages.en.articles.bluefish;
+                } else if (msg.includes('hello') || msg.includes('hi')) {
+                    return "Hello! How can I help you? I can provide information about fish and artichoke. 🐟<br><br>Our websites:<br>🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea;'>www.fisherselim.com</a><br>🌐 <a href='https://www.fisherselim.com.tr' target='_blank' style='color: #667eea;'>www.fisherselim.com.tr</a>";
+                } else if (msg.includes('thank')) {
+                    return "You're welcome! Feel free to ask if you have any other questions. 😊<br><br>For more info: <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea;'>www.fisherselim.com</a>";
+                } else if (msg.includes('who are you') || msg.includes('about you') || msg.includes('about') || msg.includes('selim') || msg.includes('fisher')) {
+                    return messages.en.articles.about;
+                } else if (msg.includes('contact') || msg.includes('reach') || msg.includes('message') || msg.includes('write')) {
+                    return "You can visit our contact page to reach us: 📧<br><br>🌐 <a href='https://www.fisherselim.com.tr/iletisim/' target='_blank' style='color: #667eea; font-weight: bold;'>www.fisherselim.com.tr/iletisim/</a><br><br>Feel free to send us your questions!";
+                } else if (msg.includes('sell') || msg.includes('buy') || msg.includes('purchase') || msg.includes('order') || msg.includes('price')) {
+                    return "Unfortunately, we don't sell fish at the moment. 😔<br><br>We only share informative articles about fish and artichoke. Visit our websites:<br>🌐 <a href='https://www.fisherselim.com' target='_blank' style='color: #667eea;'>www.fisherselim.com</a>";
+                } else {
+                    return messages.en.articles.default;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
